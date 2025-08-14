@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: garritas_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: garritas_db
+      POSTGRES_USER: garritas_user
+      POSTGRES_PASSWORD: garritas_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - garritas_network
+
+  # pgAdmin (opcional - para gestión visual de la DB)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: garritas_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@garritas.org
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - garritas_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  garritas_network:
+    driver: bridge 
